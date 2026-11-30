@@ -40,6 +40,10 @@ supported by vLLM 0.8. Default model Qwen2.5-3B-Instruct; set `EVITIME_MODEL_PAT
 - `pipeline.py` B0, B1, B2, full EviTime and ablations; `metrics.py`; `synth.py` synthetic records
 - `portal/` web app: reading + OCR, classifier, extraction, linking, strict verifier, Q&A, pipeline, evaluation
 
+## MIMIC-IV-Note pipeline
+The MIMIC version of EviTime (extraction, timelines, summaries, model-size comparison, LoRA fine-tuning, LLM-as-judge)
+is in `mimic_pipeline/`; see its README.
+
 ## Data
 Hospital data (Kamineni) and MIMIC are never committed: they live under `data/` on the cluster and are
 git-ignored. The Kamineni files are not de-identified; do not send them to external APIs.

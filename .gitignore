@@ -10,3 +10,12 @@ logs/
 .superpowers/
 portal_data/
 data/kamineni_gold/
+# MIMIC pipeline run outputs (restricted clinical text, LoRA adapters, judge caches): never commit
+evitime_mimic_runs/
+mimic_pipeline/evitime_mimic_runs/
+**/restricted/
+**/adapter_best/
+**/adapter_last/
+judge_calibration/
+*.safetensors
+*.parquet
