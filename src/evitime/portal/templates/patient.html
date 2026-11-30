@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }} · EviTime{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vis-timeline@7.7.3/styles/vis-timeline-graph2d.min.css">
+<script src="https://cdn.jsdelivr.net/npm/vis-timeline@7.7.3/standalone/umd/vis-timeline-graph2d.min.js"></script>
+<script src="https://unpkg.com/htmx.org@1.9.12/dist/htmx.min.js"></script>
+{% endblock %}
+{% block main %}
+<h1>{{ p.name }} <span class="muted">{{ p.age or "" }} {{ p.sex or "" }}{% if p.hospital_id %} · {{ p.hospital_id }}{% endif %}</span></h1>
+
+<section class="card">
+  <h2>Timeline</h2>
+  <div id="timeline"></div>
+  <p class="muted small" id="tl-note">Hatched items have no confirmed date and are placed at the report date. Click an item to open its source.</p>
+</section>
+
+<div class="cols">
+<section class="card">
+  <h2>Ask about this patient</h2>
+  <form hx-post="/patients/{{ p.id }}/ask" hx-target="#answer" class="row">
+    <input name="question" placeholder="When was metformin stopped?" required maxlength="500" class="grow">
+    <button>Ask</button>
+  </form>
+  <form hx-post="/patients/{{ p.id }}/summary" hx-target="#answer"><button class="secondary">Summarize</button></form>
+  <div id="answer"></div>
+</section>
+
+<section class="card">
+  <h2>Reports</h2>
+  <form method="post" action="/patients/{{ p.id }}/reports" enctype="multipart/form-data" class="stack">
+    <label>File (PDF, PNG or JPG, up to 25 MB) <input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg" required></label>
+    <label>Report date, if known <input name="report_date" placeholder="dd/mm/yyyy"></label>
+    <button>Upload</button>
+  </form>
+  <table>
+    <thead><tr><th>File</th><th>Type</th><th>Report date</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for r in reports %}
+    <tr>
+      <td>{% if r.status == "done" %}<a href="/reports/{{ r.id }}">{{ r.filename }}</a>{% else %}{{ r.filename }}{% endif %}</td>
+      <td>{{ TYPE_LABELS.get(r.report_type, "") }}{% if r.source == "ocr" %} <span class="tag">OCR</span>{% endif %}</td>
+      <td>
+        {% if r.date_confirmed or r.status in ("queued", "processing") %}{{ r.report_date | d }}
+        {% else %}
+        <form method="post" action="/reports/{{ r.id }}/date" class="row tight">
+          <input name="report_date" value="{{ r.report_date | d }}" placeholder="dd/mm/yyyy" size="10">
+          <button class="secondary">Confirm</button>
+        </form>
+        {% endif %}
+      </td>
+      <td>{{ r.status }}{% if r.error %}: <span class="error">{{ r.error }}</span>{% endif %}</td>
+    </tr>
+    {% else %}<tr><td colspan="4">No reports yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if reports | selectattr("status", "in", ["queued", "processing"]) | list %}<meta http-equiv="refresh" content="5">{% endif %}
+</section>
+</div>
+
+<script>
+fetch("/patients/{{ p.id }}/events.json").then(r => r.json()).then(d => {
+  const el = document.getElementById("timeline");
+  if (!d.items.length) { el.textContent = "No events yet."; return; }
+  const items = new vis.DataSet(d.items);
+  const tl = new vis.Timeline(el, items, new vis.DataSet(d.groups), {stack: true, zoomKey: "ctrlKey", orientation: "top"});
+  tl.on("select", p => { const it = items.get(p.items[0]); if (it) location.href = "/reports/" + it.report + "#E" + it.id; });
+  if (d.undated) document.getElementById("tl-note").textContent += " " + d.undated + " event(s) have no date and are not shown.";
+});
+</script>
+{% endblock %}

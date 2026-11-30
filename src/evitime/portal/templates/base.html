@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}EviTime{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+{% block head %}{% endblock %}
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/patients">EviTime</a>
+  {% if user %}
+  <span class="who">{{ user.username }} · {{ user.role }}</span>
+  <form method="post" action="/logout"><button class="link">Log out</button></form>
+  {% endif %}
+</header>
+<main>{% block main %}{% endblock %}</main>
+<footer>Demo for review only. Not for clinical decisions. Every statement links to its source report.</footer>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+ "rule": {
+  "ev_p": 1.0,
+  "ev_r": 1.0,
+  "ev_f1": 1.0,
+  "date_acc": 1.0
+ },
+ "llm": {
+  "ev_p": 0.987,
+  "ev_r": 0.84,
+  "ev_f1": 0.903,
+  "date_acc": 0.616,
+  "evidence_span_found": 0.986
+ },
+ "meta": {
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "n_patients": 30,
+  "seconds": 1207
+ }
+}

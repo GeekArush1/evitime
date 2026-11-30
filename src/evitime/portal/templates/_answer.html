@@ -1,0 +1,8 @@
+<div class="answer">
+  <ul>
+  {% for text, ids in a.sentences %}
+    <li>{{ text | nocite }}{% for i in ids %}{% if ev.get(i) %} <a class="src" href="/reports/{{ ev[i].report_id }}#E{{ i }}">source</a>{% endif %}{% endfor %}</li>
+  {% endfor %}
+  </ul>
+  {% if a.dropped %}<p class="muted small">{{ a.dropped }} sentence(s) removed because the cited reports did not support them.</p>{% endif %}
+</div>

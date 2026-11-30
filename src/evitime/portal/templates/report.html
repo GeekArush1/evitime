@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ r.filename }} · EviTime{% endblock %}
+{% block main %}
+<p><a href="/patients/{{ p.id }}">&larr; {{ p.name }}</a></p>
+<h1>{{ r.filename }} <span class="muted">{{ TYPE_LABELS.get(r.report_type, "") }}{% if r.report_date %} · {{ r.report_date | d }}{% endif %}{% if r.source == "ocr" %} · read by OCR{% endif %}</span></h1>
+<pre class="doc">{{ body | safe }}</pre>
+{% endblock %}

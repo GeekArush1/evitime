@@ -1,0 +1,12 @@
+data/mimic*/
+data/raw/
+*.csv.gz
+__pycache__/
+.pytest_cache/
+data/kamineni/
+data/kamineni_report/
+.venv/
+logs/
+.superpowers/
+portal_data/
+data/kamineni_gold/
