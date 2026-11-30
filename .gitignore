@@ -1,21 +1,32 @@
-data/mimic*/
-data/raw/
+# ---- never commit data, run outputs or anything derived from MIMIC / hospital records ----
+# MIMIC-IV-Note files (credentialed data; PhysioNet DUA)
+**/physionet.org/
+**/mimic-iv-note/
+**/data/mimic*/
+**/data/raw/
 *.csv.gz
-__pycache__/
-.pytest_cache/
-data/kamineni/
-data/kamineni_report/
-.venv/
-logs/
-.superpowers/
-portal_data/
-data/kamineni_gold/
-# MIMIC pipeline run outputs (restricted clinical text, LoRA adapters, judge caches): never commit
+# pipeline run folders: restricted/ holds clinical text, LoRA adapters and judge inputs; results/ is regenerated
 evitime_mimic_runs/
-mimic_pipeline/evitime_mimic_runs/
+**/evitime_mimic_runs/
 **/restricted/
 **/adapter_best/
 **/adapter_last/
-judge_calibration/
 *.safetensors
 *.parquet
+*.pt
+judge_calibration/
+# Kamineni hospital files (not de-identified: they stay on the cluster) and the portal database
+**/data/kamineni/
+**/data/kamineni_report/
+**/data/kamineni_gold/
+**/portal_data/
+# tests and tooling
+.smoke_test/
+**/__pycache__/
+.pytest_cache/
+**/.pytest_cache/
+.venv/
+**/.venv/
+**/logs/
+.superpowers/
+**/.superpowers/

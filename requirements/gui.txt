@@ -1,0 +1,2 @@
+# The GUI's requirements live with the GUI package.
+-r ../gui/requirements.txt

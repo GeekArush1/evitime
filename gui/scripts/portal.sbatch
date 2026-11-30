@@ -8,11 +8,12 @@
 #SBATCH --output=logs/%x-%j.out
 # Model server + portal in one GPU job. Data and DB stay on Ada; open with the tunnel printed by start_portal.sh.
 set -euo pipefail
-cd ~/evitime
+ROOT=${EVITIME_HOME:-$HOME/evitime}   # repository clone on the cluster
+cd "$ROOT/gui"
 : "${EVITIME_DEMO_PW:?set EVITIME_DEMO_PW before sbatch (sbatch --export=ALL)}"
 MODEL=${EVITIME_MODEL_PATH:-$(ls -d ~/.cache/huggingface/hub/models--Qwen--Qwen2.5-3B-Instruct/snapshots/* | head -1)}
 export PYTHONPATH=src HF_HUB_OFFLINE=1 EVITIME_LLM_URL=http://127.0.0.1:8001 EVITIME_LLM_MODEL=qwen
-PY=.venv/bin/python
+PY=${EVITIME_PY:-$ROOT/.venv/bin/python}
 $PY -m evitime.portal.llm_server --model "$MODEL" --port 8001 &
 until curl -sf http://127.0.0.1:8001/v1/models >/dev/null; do sleep 5; done
 if [ ! -f portal_data/portal.db ]; then
