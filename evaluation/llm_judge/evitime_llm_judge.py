@@ -7,7 +7,7 @@ Apache-2.0 evaluator built on Mistral-7B-Instruct; the EviTime generator is Qwen
 self-preference bias. It runs locally; no clinical text is sent to any API.
 
 Modes
-  --calibrate   Judge sanity check on the SYNTHETIC hand-written cases in evitime_manual_references.py: each clean reference is
+  --calibrate   Judge sanity check on the SYNTHETIC hand-written cases in manual_references.py: each clean reference is
                 graded against copies with known errors (wrong dose, flipped negation, invented date, dropped event, ...).
                 Reports, per error type, how often the judge scores the corrupted version lower and picks the clean one in a
                 pairwise comparison (both orders). Needs no MIMIC data. Run this first: if the judge cannot see an error type,
@@ -19,12 +19,14 @@ Modes
   --human-ratings CSV with columns system,item_id,audience,criterion,score (1-5) -> Spearman and quadratic-weighted kappa
                 agreement between the judge and human raters.
 
-Outputs: scores and aggregates (no clinical text) to <run-dir>/results/judge_*; the judge's written feedback, which can quote
-the record, to <run-dir>/restricted/judge_feedback.jsonl. Judge calls are cached, so an interrupted run resumes.
+Outputs: aggregates (no clinical text, no patient IDs) to <run-dir>/results/judge_*; per-item scores (with case/patient IDs) and
+the judge's written feedback, which can quote the record, to <run-dir>/restricted/. Judge calls are cached, so an interrupted run resumes.
 
 Examples
-  python evitime_llm_judge.py --calibrate --out-dir judge_calibration
-  python evitime_llm_judge.py --run-dir evitime_mimic_runs/mimic_pilot --approval-basis "local workstation, credentialed team, ..."
+  python evaluation/llm_judge/evitime_llm_judge.py --calibrate --out-dir judge_calibration
+  python evaluation/llm_judge/evitime_llm_judge.py --run-dir evitime_mimic_runs/mimic_pilot --approval-basis "local workstation, credentialed team, ..."
+  python evaluation/llm_judge/evitime_llm_judge.py --run-dir evitime_mimic_runs/mimic_pilot --approval-basis "..." \
+      --human-ratings evitime_mimic_runs/mimic_pilot/restricted/human_eval/human_ratings.csv
 """
 import argparse
 import hashlib
@@ -336,7 +338,7 @@ def excerpts_to_text(excerpts, cutoff=None):
                        if not cutoff or str(x.get("available_at") or x["date"]) < str(cutoff))
 
 def load_synthetic(path):
-    spec = importlib.util.spec_from_file_location("evitime_manual_references", path)
+    spec = importlib.util.spec_from_file_location("manual_references", path)
     mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
     mod.check_cases()
     return mod
@@ -448,7 +450,7 @@ def run_grading(judge, run_dir, out_dir, args):
     res = judge.absolute(items)
     scores = pd.DataFrame(meta).assign(score=[s for s, _ in res])
     write_jsonl(run_dir / "restricted" / "judge_feedback.jsonl", [dict(m, score=s, feedback=f) for m, (s, f) in zip(meta, res)])
-    scores.to_csv(out_dir / "judge_absolute_scores.csv", index=False)
+    scores.to_csv(run_dir / "restricted" / "judge_absolute_scores.csv", index=False)     # per item (patient/case IDs): restricted
     agg = []
     for (kind, system, crit), g in scores.groupby(["kind", "system", "criterion"]):
         m, lo, hi = bootstrap_mean(g.score, g.patient_id, args.bootstrap)
@@ -481,7 +483,7 @@ def run_grading(judge, run_dir, out_dir, args):
     if pitems:
         pres = judge.relative(pitems)
         pw = pd.DataFrame(pmeta).assign(result=[v for v, _, _ in pres])
-        pw.to_csv(out_dir / "judge_pairwise_items.csv", index=False)
+        pw.to_csv(run_dir / "restricted" / "judge_pairwise_items.csv", index=False)
     lines = [f"LLM-as-judge ({judge.model_id}; generator family differs) on {run_dir.name}.",
              f"References: {len(refs)} hand-written cases ({'used' if refs else 'none - reference-free grading against the source only'}).",
              "Scores are 1-5 (mean, 95% patient-bootstrap CI). An LLM judge is an automated proxy; check the calibration report first.", ""]
@@ -522,7 +524,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run-dir", type=Path, help="pipeline RUN_DIR (contains restricted/judge_inputs)")
     ap.add_argument("--calibrate", action="store_true", help="judge sanity check on the synthetic hand-written cases")
-    ap.add_argument("--references", type=Path, default=Path(__file__).with_name("evitime_manual_references.py"))
+    ap.add_argument("--references", type=Path, default=Path(__file__).with_name("manual_references.py"))
     ap.add_argument("--out-dir", type=Path, help="default: <run-dir>/results, or ./judge_calibration with --calibrate only")
     ap.add_argument("--judge-model", default="prometheus-eval/prometheus-7b-v2.0")
     ap.add_argument("--load-in-4bit", default="auto", choices=["auto", "true", "false"])

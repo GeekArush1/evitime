@@ -6,4 +6,6 @@
 #SBATCH --mem=24G
 #SBATCH --time=01:00:00
 #SBATCH --output=logs/%x-%j.out
-cd ~/evitime && .venv/bin/python scripts/inspect_kamineni.py --asr "${1:-medium}"
+ROOT=${EVITIME_HOME:-$HOME/evitime}   # repository clone on the cluster
+cd "$ROOT/gui"
+"${EVITIME_PY:-$ROOT/.venv/bin/python}" scripts/inspect_kamineni.py --asr "${1:-medium}"

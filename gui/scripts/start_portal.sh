@@ -1,7 +1,8 @@
 #!/bin/bash
 # Run on ada-gw1 (campus or VPN):  EVITIME_DEMO_PW=... bash scripts/start_portal.sh
 set -euo pipefail
-cd ~/evitime && mkdir -p logs && rm -f logs/portal_node.txt
+ROOT=${EVITIME_HOME:-$HOME/evitime}   # repository clone on the cluster
+cd "$ROOT/gui" && mkdir -p logs && rm -f logs/portal_node.txt
 JOB=$(sbatch --parsable --export=ALL scripts/portal.sbatch)
 echo "Submitted job $JOB. Waiting for the model to load (first run also processes the sample files)..."
 until [ -f logs/portal_node.txt ]; do

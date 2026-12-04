@@ -1,0 +1,4 @@
+# Only for 4-bit loading on CUDA: QLoRA fine-tuning, a 7B model on a 16 GB GPU, and the 7B judge on a small GPU.
+# NOT covered by the tested runs (the test machine has no GPU): install the bitsandbytes release that supports your CUDA and torch.
+# The code installs it automatically when 4-bit loading is needed and it is missing (CONFIG["auto_install_missing"]).
+bitsandbytes

@@ -1,0 +1,6 @@
+# Optional portal features, NOT installed in the tested run (the 83 tests do not need them; the code falls back without them):
+#   sentence-transformers   dense retriever term and episode linking (falls back to TF-IDF)
+#   python-doctr[torch]     OCR of scanned reports and photos (used on the Ada cluster, EVITIME_OCR=1)
+# Install the versions that match your torch; record them with `pip freeze` for your report.
+sentence-transformers
+python-doctr[torch]

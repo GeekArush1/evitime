@@ -8,6 +8,7 @@
 #SBATCH --output=logs/%x-%j.out
 # usage: sbatch scripts/llm_extract.sbatch <model_path> [n_patients]
 source ~/miniconda3/etc/profile.d/conda.sh && conda activate codemix-llm-aug
-cd ~/evitime
+ROOT=${EVITIME_HOME:-$HOME/evitime}   # repository clone on the cluster
+cd "$ROOT/gui"
 export HF_HUB_OFFLINE=1 PYTHONPATH=src
 python scripts/run_llm_extract.py --model "$1" --n "${2:-30}"

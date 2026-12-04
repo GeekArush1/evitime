@@ -1,0 +1,18 @@
+# Alternative tested run "B" for machines that must stay on transformers 4.x (e.g. an older CUDA image).
+# Same scope and same test as requirements/pipelines.txt (Python 3.13.18, Linux x86_64, CPU smoke test).
+# peft 0.22.0 prints a FutureWarning with transformers < 5.6; it works (the code imports torch.distributed.tensor first).
+torch==2.15.0
+transformers==4.46.3
+tokenizers==0.20.3
+safetensors==0.8.0
+huggingface_hub==0.36.2
+accelerate==1.16.0
+peft==0.22.0
+numpy==2.1.3
+pandas==2.2.3
+pyarrow==19.0.1
+matplotlib==3.11.2
+networkx==3.7
+tqdm==4.70.1
+psutil==7.2.2
+jinja2==3.1.6

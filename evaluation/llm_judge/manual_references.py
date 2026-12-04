@@ -5,19 +5,19 @@ WHAT IS IN THIS FILE
   SYNTHETIC_CASES: five INVENTED patients (not MIMIC, not real people). For each: short MIMIC-style source notes, a hand-written
   doctor summary, patient summary and timeline, and hand-specified corruptions (a wrong dose, a flipped negation, an invented
   date, a swapped medication action, a dropped key event, ...). They are used to
-    1. check that the LLM judge can tell a faithful summary/timeline from a corrupted one (calibration; evitime_llm_judge.py
+    1. check that the LLM judge can tell a faithful summary/timeline from a corrupted one (calibration; evitime_llm_judge.py in this folder
        --calibrate), and
     2. show the exact format for real references.
   These cases must NOT be reported as MIMIC results.
 
 REAL REFERENCES (for the evaluation itself)
-  The pipeline (§27) writes restricted/manual_references/TEMPLATE_real_cases.json for five held-out MIMIC patients. Credentialed
+  The pipelines (common/evaluation_set.py) write restricted/manual_references/TEMPLATE_real_cases.json for five held-out MIMIC patients. Credentialed
   team members fill a copy from the source notes on the approved machine (ideally reviewed by a clinician). Those files stay in
-  the restricted folder and are read by the pipeline (§28 timeline scores) and by the judge script. Never paste real notes or
+  the restricted folder and are read by the pipeline (extraction model comparison: timeline scores) and by the judge script. Never paste real notes or
   real references into this file.
 
 Timeline entries: concept, event_type, assertion, action, and EITHER an exact "date" OR bounds "lb"/"ub" (either may be None),
-OR neither (undated). Run `python evitime_manual_references.py` to check that every corruption applies cleanly and to write JSON.
+OR neither (undated). Run `python evaluation/llm_judge/manual_references.py` to check that every corruption applies cleanly and to write JSON.
 """
 import copy
 import json
